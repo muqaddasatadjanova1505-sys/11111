@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Leaflet Xarita</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+body { margin:0; }
+#map { height:100vh; width:100%; }
+
+.locate-btn{
+position:absolute;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+z-index:1000;
+background:#007bff;
+color:white;
+border:none;
+padding:12px 20px;
+border-radius:10px;
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div id="map"></div>
+<button class="locate-btn">📍 Mening joylashuvim</button>
+
+<script>
+
+function swapCoords(coords) {
+    return coords.map(c => [c[1], c[0]]);
+}
+
+var coords = [
+    [60.6234, 41.5533],
+    [60.6250, 41.5550],
+    [60.6275, 41.5570]
+];
+
+coords = swapCoords(coords);
+
+var map = L.map('map');
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap'
+}).addTo(map);
+
+coords.forEach(c => L.marker(c).addTo(map));
+
+var polyline = L.polyline(coords, {color:'red'}).addTo(map);
+
+map.fitBounds(polyline.getBounds(), {
+    padding: [50,50]
+});
+
+// 3 ta nuqtaning o‘rtasi
+function getCenter(coords){
+    var lat = 0;
+    var lng = 0;
+
+    coords.forEach(c => {
+        lat += c[0];
+        lng += c[1];
+    });
+
+    return [lat / coords.length, lng / coords.length];
+}
+
+document.querySelector(".locate-btn").onclick = function(){
+    var center = getCenter(coords);
+    map.setView(center, 16);
+
+    L.marker(center).addTo(map)
+        .bindPopup("Mening joylashuvim (markaz)").openPopup();
+};
+
+</script>
+
+</body>
+</html>
